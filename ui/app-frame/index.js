@@ -82,6 +82,12 @@ function WindowBase(rawProps) {
         }
 
         <aside className={styles.sidebar} aria-label="Main navigation">
+          {!props.showHeader && props.logoRgb && (
+            <picture className={styles["sidebar-brand-mark"]}>
+              {props.logoWhite && <source srcSet={props.logoWhite} media="(prefers-color-scheme: dark)" />}
+              <img src={props.logoRgb} alt={props.brandName || "App logo"} />
+            </picture>
+          )}
           <IconButton label="Create new project" className={styles["create-button"]} onClick={() => props.onViewChange("create")}><Add /></IconButton>
           <nav className={styles["nav-items"]}>
             {
