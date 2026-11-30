@@ -17,7 +17,11 @@ function getCurrentView() {
   return params.get("view") || "home";
 }
 
-function WindowBase(props) {
+function WindowBase(rawProps) {
+  const props = {
+    showHeader: true,
+    ...rawProps,
+  };
   const [ activeNav ] = React.useState(getCurrentView);
   const canSearchProjects = (typeof props.onSearchChange === "function");
 
@@ -25,48 +29,57 @@ function WindowBase(props) {
     <Provider background="base">
       <div
         className={
-          clsx("app-frame", styles["app-frame"], props.className)
+          clsx(
+            "app-frame",
+            styles["app-frame"],
+            !props.showHeader && styles["app-frame--without-header"],
+            props.className,
+          )
         }
       >
-        <header className={styles.topbar}>
-          <div className={styles.brand}>
-            <picture className={styles["brand-mark"]}>
-              <source srcSet={props.logoWhite} media="(prefers-color-scheme: dark)" />
-              <img src={props.logoRgb} alt="" />
-            </picture>
-            <Text>
-              <span className={clsx("brand-name", styles["brand-name"])}>
-                { props.brandName ?? "CGPS Desktop App" }
-              </span>
-            </Text>
-          </div>
+        {
+          props.showHeader && (
+            <header className={styles.topbar}>
+              <div className={styles.brand}>
+                <picture className={styles["brand-mark"]}>
+                  <source srcSet={props.logoWhite} media="(prefers-color-scheme: dark)" />
+                  <img src={props.logoRgb} alt="" />
+                </picture>
+                <Text>
+                  <span className={clsx("brand-name", styles["brand-name"])}>
+                    { props.brandName ?? "CGPS Desktop App" }
+                  </span>
+                </Text>
+              </div>
 
-          <div>
-            {
-              !props.disableSearch && (
-                <label className={styles["search-box"]}>
-                  <Search aria-hidden="true" />
-                  <input
-                    type="search"
-                    placeholder="Search recent projects"
-                    aria-label="Search recent projects"
-                    value={props.searchValue || ""}
-                    disabled={!canSearchProjects}
-                    onChange={(event) => {
-                      if (canSearchProjects) {
-                        props.onSearchChange(event.target.value);
-                      }
-                    }}
-                  />
-                </label>
-              )
-            }
-          </div>
+              <div>
+                {
+                  !props.disableSearch && (
+                    <label className={styles["search-box"]}>
+                      <Search aria-hidden="true" />
+                      <input
+                        type="search"
+                        placeholder="Search recent projects"
+                        aria-label="Search recent projects"
+                        value={props.searchValue || ""}
+                        disabled={!canSearchProjects}
+                        onChange={(event) => {
+                          if (canSearchProjects) {
+                            props.onSearchChange(event.target.value);
+                          }
+                        }}
+                      />
+                    </label>
+                  )
+                }
+              </div>
 
-          <div className={styles["topbar-actions"]}>
-            <IconButton label="Help" onClick={() => props.onViewChange("help")}><HelpCircle /></IconButton>
-          </div>
-        </header>
+              <div className={styles["topbar-actions"]}>
+                <IconButton label="Help" onClick={() => props.onViewChange("help")}><HelpCircle /></IconButton>
+              </div>
+            </header>
+          )
+        }
 
         <aside className={styles.sidebar} aria-label="Main navigation">
           <IconButton label="Create new project" className={styles["create-button"]} onClick={() => props.onViewChange("create")}><Add /></IconButton>
@@ -84,6 +97,13 @@ function WindowBase(props) {
               ))
             }
           </nav>
+          {
+            props.showHelpInNav && (
+              <IconButton label="Help" onClick={() => props.onViewChange("help")}>
+                <HelpCircle />
+              </IconButton>
+            )
+          }
           <IconButton
             label="Settings"
             className={`${styles["sidebar-toggle"]} ${activeNav === "settings" ? styles["is-active"] : ""}`}
@@ -107,9 +127,9 @@ function WindowBase(props) {
 WindowBase.propTypes = {
   children: PropTypes.node,
   className: PropTypes.string,
-  logoRgb: PropTypes.string.isRequired,
-  logoWhite: PropTypes.string.isRequired,
-  brandName: PropTypes.string.isRequired,
+  logoRgb: PropTypes.string,
+  logoWhite: PropTypes.string,
+  brandName: PropTypes.string,
   disableSearch: PropTypes.bool,
   navItems: PropTypes.arrayOf(
     PropTypes.shape({
@@ -121,6 +141,8 @@ WindowBase.propTypes = {
   onSearchChange: PropTypes.func,
   onViewChange: PropTypes.func,
   searchValue: PropTypes.string,
+  showHelpInNav: PropTypes.bool,
+  showHeader: PropTypes.bool,
 };
 
 export default WindowBase;
