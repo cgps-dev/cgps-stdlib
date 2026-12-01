@@ -173,7 +173,7 @@
   height: 32px;
   margin: 7px 0 15px;
   color: #fff;
-  background: #3c7383;
+  background: var(--create-button-colour, #3c7383);
 }
 
 .create-button>svg {
@@ -184,7 +184,7 @@
 }
 
 .create-button:hover {
-  background: #3c7383;
+  background: var(--create-button-colour, #3c7383);
 }
 
 .create-button:hover>svg {

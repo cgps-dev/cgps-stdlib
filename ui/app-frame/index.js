@@ -28,6 +28,7 @@ function WindowBase(rawProps) {
   return (
     <Provider background="base">
       <div
+        style={{ "--create-button-colour": props.createButtonColour }}
         className={
           clsx(
             "app-frame",
@@ -133,6 +134,7 @@ function WindowBase(rawProps) {
 WindowBase.propTypes = {
   children: PropTypes.node,
   className: PropTypes.string,
+  createButtonColour: PropTypes.string,
   logoRgb: PropTypes.string,
   logoWhite: PropTypes.string,
   brandName: PropTypes.string,
